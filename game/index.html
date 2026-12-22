@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cartographer's Last Commission — an attic escape room</title>
+<style>
+  /* The letterbox: the page is a dark surround, the canvas keeps its 16:9 shape and grows to fit the window. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #06080c; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #game {
+    display: block;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    background: #06080c;
+    box-shadow: 0 0 90px rgba(0, 0, 0, 0.85);
+    touch-action: none;
+    cursor: default;
+  }
+  /* Read aloud, never shown: the guidance and the status line screen readers announce. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="720" role="img"
+          aria-label="A cartographer's attic study at night: a desk under a lamp, a star chart on the wall, a bookshelf, a painting and an oak door with three locks."></canvas>
+</main>
+<p id="help" class="sr">
+  Click what catches your eye. Select an item in the satchel, then click where to use it.
+  Escape closes a panel or puts the item away, L opens the logbook, the number keys work the keypad.
+</p>
+<p id="status" class="sr" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+kit/
+TASK.md
+requirements.json
+CHECKLIST.md
+DESIGN.md
+out/
+node_modules/
+.DS_Store
+*.log
