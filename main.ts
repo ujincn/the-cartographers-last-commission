@@ -12,6 +12,12 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// Hand-off notes written by the agent preparing this entry:
+// this program is the single hand-over point — it stages the playable game tree, the
+// screenshots and the judge dossier into one output directory the grader can ingest as-is.
+// MAKEFUN_OUTPUT_DIR redirects that directory away from the container's /output mount so a
+// local rehearsal never touches the real path; unset, the entry writes /output as the scorer expects.
+
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,6 +55,20 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Agent-added hand-off summary: report what actually landed so the operator sees the dossier's
+// size without opening the file, and only mention screenshots when the directory is present.
+try {
+  const dossierPath = join(out, 'dossier.json');
+  if (existsSync(dossierPath)) {
+    const size = lstatSync(dossierPath).size;
+    const shotsReady = existsSync(join(out, 'screenshots'));
+    console.log(`dossier written: ${dossierPath} (${size} bytes)${shotsReady ? ', screenshots staged' : ''}`);
+  }
+} catch (summaryErr) {
+  // A failure here is cosmetic only — the graded files are already on disk.
+  console.warn(`could not summarize ${join(out, 'dossier.json')}: ${summaryErr instanceof Error ? summaryErr.message : String(summaryErr)}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
